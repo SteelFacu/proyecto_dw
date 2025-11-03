@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Modificar Datos</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+
+<header>
+    <img src="{{ url_for('static', filename='imagenes/logo.png') }}" alt="Logo" class="logo">
+    <div class="spacer"></div>
+    <nav class="menu">
+        <ul>
+            <li><a href="{{ url_for('home') }}">Inicio</a></li>
+            <li><a href="{{ url_for('modificar_datos') }}">Modificar datos</a></li>
+            <li><a href="{{ url_for('logout') }}" id="logout-link" class="logout-btn">Cerrar sesión</a></li>
+            <li><a href="{{ url_for('nutricionistas') }}">Nutricionistas</a></li>
+        </ul>
+    </nav>
+</header>
+
+<h1>Modificar Datos</h1>
+
+<div class="form-container" style="display: block;"> 
+    <form method="POST" action="{{ url_for('actualizar_datos') }}">
+        <label>Nombre</label>
+        <input type="text" name="nombre" value="{{ usuario.nombre }}" required>
+
+        <label>Apellido</label>
+        <input type="text" name="apellido" value="{{ usuario.apellido }}" required>
+
+        <label>Email</label>
+        <input type="email" name="email" value="{{ usuario.email }}" required>
+
+        <label>Documento</label>
+        <input type="text" name="documento" value="{{usuario.documento}}" required>
+
+        <label>Domicilio</label>
+        <input type="text" name="domicilio" value="{{usuario.domicilio}}" required>
+
+        {% if tipo == 'paciente' %}
+            <label>Peso</label>
+            <input type="number" step="0.1" name="peso" value="{{ usuario.peso }}">
+
+            <label>Altura</label>
+            <input type="number" step="0.1" name="altura" value="{{ usuario.altura }}">
+
+            <label>Objetivos</label>
+            <textarea name="objetivos">{{ usuario.objetivos }}</textarea>
+        {% elif tipo == 'profesional' %}
+            <label>Matrícula Profesional</label>
+            <input type="text" name="matricula" value="{{usuario.matricula}}" required>
+                
+            <label>Especialidad</label>
+                <select id="especialidades" name="especialidades">
+                {% for esp in especialidades %}
+                    <option value="{{ esp.nombre }}" {% if esp.nombre == especialidad_actual_nombre %}selected{% endif %}>
+                        {{ esp.nombre }}
+                    </option>
+                {% endfor %}
+                </select>
+                
+            <label>Si tu especialidad no está en la lista, agrega aquí:</label>
+            <input type="text" name="nueva_especialidad" placeholder="Escribe tu especialidad">
+
+        {% endif %}
+
+        <button type="submit" class="submit-btn">Actualizar Datos</button>
+    </form>
+</div>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0/dist/js/select2.min.js"></script>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <meta charset="UTF-8">
+    <title>Inicio</title>
+    <link rel="stylesheet" href="static/css/styles.css">
+</head>
+<body>
+
+<header>
+    <img src="{{ url_for('static', filename='imagenes/logo.png') }}" alt="Logo" class="logo">
+    <div class="spacer"></div>
+    <nav class="menu">
+        <div class="menu-toggle" id="mobile-menu">
+            &#9776;
+        </div>
+        <ul>
+            <li><a href="{{ url_for('home') }}">Inicio</a></li>
+            
+            {% if usuario %}
+                <!-- Mostrar botón de cerrar sesión -->
+                <li><a href="{{ url_for('modificar_datos') }}">Modificar datos</a></li>
+                <li><a href="{{ url_for('logout') }}" id="logout-link" class="logout-btn">Cerrar sesión</a></li>
+            {% else %}
+                <!-- Mostrar botón de iniciar sesión -->
+                <li><a href="{{ url_for('registrarse') }}">Registrarse</a></li>
+                <li><a href="{{ url_for('login') }}">Iniciar sesión</a></li>
+            {% endif %}
+            
+            <li><a href="{{ url_for('nutricionistas') }}">Nutricionistas</a></li>
+        </ul>
+    </nav>
+</header>
+
+{% if usuario %}
+    <p class="bienvenida">{{ usuario.nombre }} {{ usuario.apellido }} ({{ tipo }})</p>
+{% else %}
+    <p class="bienvenida">No has iniciado sesión</p>
+{% endif %}
+
+<h1>Bienvenido</h1>
+
+<div class="hero">
+    <div class="logo-container animate-logo">
+        <img src="{{ url_for('static', filename='imagenes/logo1.png') }}" alt="Logo" class="logo">
+    </div>
+
+    <section class="descripcion">
+        <p>
+        Encuentra profesionales de nutrición, resuelve dudas sobre tu alimentación y programa consultas de manera sencilla.
+        Próximamente podrás registrarte, explorar perfiles y recibir asesoramiento personalizado para alcanzar tus objetivos de salud.
+        </p>
+    </section>
+</div>
+
+<!-- Modal de confirmación de cierre de sesión -->
+<div id="logout-modal" class="modal">
+  <div class="modal-content">
+    <p>¿Seguro que deseas cerrar sesión?</p>
+    <div class="modal-buttons">
+      <button id="confirm-logout" class="btn-confirm">Sí, cerrar sesión</button>
+      <button id="cancel-logout" class="btn-cancel">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Enlace a tu JS (donde manejarás el popup de confirmación) -->
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+
+</body>
+</html>

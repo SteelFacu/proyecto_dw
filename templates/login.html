@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Iniciar Sesión</title>
+
+    <!-- Fuente Poppins -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+    <!-- CSS externo -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+
+<header>
+    <img src="{{ url_for('static', filename='imagenes/logo.png') }}" alt="Logo" class="logo">
+     <div class="spacer"></div>
+    <nav class="menu">
+    <div class="menu-toggle" id="mobile-menu">
+        &#9776; <!-- este es el icono de hamburguesa -->
+    </div>
+    <ul>
+        <li><a href="{{ url_for('home') }}">Inicio</a></li>
+        <li><a href="{{ url_for('registrarse') }}">Registrarse</a></li>
+        <li><a href="{{ url_for('login') }}">Iniciar sesión</a></li>
+        <li><a href="{{ url_for('nutricionistas') }}">Nutricionistas</a></li>
+    </ul>
+    </nav>
+</header>
+
+<h1>Iniciar Sesión</h1>
+<div class="login-container">
+
+    <!-- Login Usuario -->
+    <h2>Usuario</h2>
+        <form method="POST" action="{{ url_for('login_usuario') }}">
+        <label>Email</label>
+        <input type="email" name="email" placeholder="Email" required>
+
+        <label>Contraseña</label>
+        <input type="password" name="contrasena" placeholder="Contraseña" required>
+
+        <button type="submit" class="submit-btn">Iniciar sesión</button>
+        </form>
+
+
+    <p class="texto-registro">
+        ¿No tienes cuenta? <a href="{{ url_for('registrarse') }}">Registrarse</a>
+    </p>
+</div>
+
+<!-- JS externo -->
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+
+</body>
+</html>

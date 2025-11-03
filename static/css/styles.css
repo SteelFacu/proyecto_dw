@@ -1,0 +1,564 @@
+/* Reset y tipografía */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Poppins', sans-serif;
+}
+
+body {
+    background: linear-gradient(to bottom right, #f6f9fc, #e8eff5);
+    font-family: 'Poppins', sans-serif;
+    color: #1C3B5A;
+}
+
+/* Header */
+header {
+    position: sticky;
+    top: 0;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    z-index: 10;
+    background: #1E73BE;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 10px 20px;
+    height: 80px;
+}
+
+.header-content {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    flex: 1;
+}
+
+/* Logo */
+header .logo {
+    width: 15%;
+    max-width: 10%;
+    min-width: 60px;
+    height: auto;
+    margin-bottom: 0.5%;
+    animation: fadeDown .8s ease;
+}
+
+/* Título centrado */
+
+/* Menu */
+.menu {
+    background: #1E73BE;
+    border-bottom: 2px solid #1E73BE;
+    position: relative;
+    padding: 10px 20px;
+}
+
+.menu ul {
+    list-style: none;
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 40px;
+    justify-content: center;
+}
+
+.menu ul li a {
+    text-decoration: none;
+    color: #000000;
+    font-weight: bold;
+    transition: color .3s;
+}
+
+.menu ul li a:hover {
+    color: #ffffff;
+    opacity: .6;
+}
+
+/* Icono hamburguesa */
+.menu-toggle {
+    display: none;
+    font-size: 28px;
+    cursor: pointer;
+    color: #1C3B5A;
+    position: absolute;
+    right: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+h1 {
+    margin-top: 1%;
+    flex: 1;
+    text-align: center;
+    font-size: 32px;
+    font-weight: 600;
+    animation: fadeUp .8s ease;
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.spacer {
+    flex: 0.1; /* probá valores 0.2 / 0.5 / 1 según qué tan al centro querés empujar */
+}
+
+/* Descripción */
+.descripcion {
+    padding: 40px;
+    max-width: 700px;
+    margin: 30px auto;
+    font-size: 18px;
+    line-height: 1.6;
+    background: #D7E6F3;
+    border-radius: 8px;
+    border-left: 6px solid #1E73BE;
+}
+
+/* Registro Opciones */
+.registro-opciones {
+    text-align: center;
+    margin-top: 50px;
+}
+
+.registro-opciones p {
+    font-size: 20px;
+    margin-bottom: 30px;
+}
+
+.botones-registro {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.btn-registro {
+    display: inline-block;
+    padding: 15px 25px;
+    background: #1E73BE;
+    color: white;
+    text-decoration: none;
+    border-radius: 8px;
+    font-weight: 600;
+    transition: transform .2s ease, opacity .2s ease;
+    min-width: 120px;
+    text-align: center;
+}
+
+.btn-registro:hover {
+    opacity: .8;
+    transform: scale(1.05);
+}
+
+/* Botones de opciones */
+.opciones {
+    text-align: center;
+    margin-top: 30px;
+}
+
+.opciones button {
+    padding: 12px 25px;
+    margin: 10px;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform .2s ease, opacity .2s ease;
+    background: #1E73BE;
+    color: white;
+    min-width: 120px;
+}
+
+.opciones button:hover {
+    opacity: .8;
+    transform: scale(1.05);
+}
+
+/* Formulario Registro */
+.form-container {
+    max-width: 500px;
+    margin: 30px auto;
+    background: #D7E6F3;
+    padding: 30px;
+    border-radius: 10px;
+    display: none;
+}
+
+.form-container h2 {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.form-container label {
+    display: block;
+    margin: 10px 0 5px;
+    font-weight: 500;
+}
+
+.form-container input, 
+.form-container textarea, 
+.form-container select {
+    width: 100%;
+    padding: 10px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+    margin-bottom: 15px;
+    font-size: 14px;
+}
+
+.form-container button.submit-btn {
+    background: #155A8A;
+    color: white;
+    width: 100%;
+    padding: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    border-radius: 8px;
+    transition: opacity .3s ease;
+}
+
+.form-container button.submit-btn:hover {
+    opacity: .8;
+}
+
+/* Animación del logo */
+.animate-logo {
+    opacity: 0;
+    transform: scale(0.5);
+    animation: logoAnim 1s ease-in-out forwards;
+}
+
+@keyframes logoAnim {
+    0% { transform: scale(0.5); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+}
+
+/* Estilos base para hero y texto */
+.hero {
+    text-align: center;
+    margin-top: 80px;
+}
+
+.descripcion {
+    margin-top: 30px;
+    max-width: 700px;
+    margin-left: auto;
+    margin-right: auto;
+    font-size: 1.1rem;
+    color: #333;
+    line-height: 1.6;
+}
+
+.bienvenida {
+    font-weight: 500;
+    color: #000000;
+}
+
+/* Login */
+.login-container {
+    max-width: 400px;
+    margin: 50px auto;
+    background: #D7E6F3;
+    padding: 30px;
+    border-radius: 10px;
+    text-align: center;
+}
+
+.login-container label {
+    display: block;
+    margin: 10px 0 5px;
+    font-weight: 500;
+}
+
+.login-container input {
+    width: 100%;
+    padding: 10px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+    margin-bottom: 15px;
+    font-size: 14px;
+}
+
+.login-container button.submit-btn {
+    background: #1E73BE;
+    color: white;
+    width: 100%;
+    padding: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    border-radius: 8px;
+    transition: opacity .3s ease;
+}
+
+.login-container button.submit-btn:hover {
+    background: #155A8A;
+}
+
+/* Texto de registro en login */
+.texto-registro {
+    margin-top: 15px;
+    font-size: 14px;
+}
+
+.texto-registro a {
+    color: #1E73BE;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.texto-registro a:hover {
+    opacity: .8;
+}
+
+/* Responsive Menú y contenido */
+@media (max-width: 768px) {
+    /* Mostrar icono hamburguesa */
+    .menu-toggle {
+        display: block;
+    }
+
+    /* Ocultar links por defecto */
+    .menu ul {
+        display: none;
+        flex-direction: column;
+        gap: 10px;
+        text-align: center;
+        width: 100%;
+        background: #D7E6F3;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        border-bottom: 2px solid #1E73BE;
+        z-index: 10;
+    }
+
+    /* Mostrar links cuando se activa */
+    .menu ul.active {
+        display: flex;
+    }
+
+    /* Ajustes para header */
+    header h1 {
+        font-size: 24px;
+    }
+
+    header .logo {
+        width: 80px;
+    }
+
+    .descripcion, .form-container, .login-container {
+        padding: 20px;
+        margin: 20px auto;
+    }
+
+    .botones-registro, .opciones {
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 480px) {
+    header h1 {
+        font-size: 20px;
+    }
+
+    header .logo {
+        width: 60px;
+    }
+
+    .opciones button, .btn-registro {
+        padding: 10px 15px;
+        font-size: 14px;
+    }
+
+    .descripcion {
+        font-size: 16px;
+    }
+}
+
+/* Buscador y filtro */
+.buscador-container {
+    max-width: 600px;
+    margin: 40px auto; /* centra horizontalmente y separa del header */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+}
+
+.buscador-container input,
+.buscador-container select {
+    width: 100%;
+    padding: 15px 20px;
+    border-radius: 12px;
+    border: 1px solid #1E73BE;
+    font-size: 16px;
+    outline: none;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+
+.buscador-container input:focus,
+.buscador-container select:focus {
+    border-color: #155A8A;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+/* Placeholder más grande y claro */
+.buscador-container input::placeholder {
+    color: #6b7c93;
+    font-size: 16px;
+}
+
+/* Resultado */
+.resultado {
+    max-width: 600px;
+    margin: 20px auto;
+    text-align: center;
+    font-size: 18px;
+    color: #1C3B5A;
+    background: #D7E6F3;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+}
+
+.sin-resultados {
+    font-style: italic;
+    color: #555;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .buscador-container {
+        padding: 0 20px;
+    }
+
+    .buscador-container input,
+    .buscador-container select {
+        font-size: 15px;
+        padding: 12px 15px;
+    }
+
+    .resultado {
+        font-size: 16px;
+        padding: 15px;
+    }
+}
+
+@media (max-width: 480px) {
+    .buscador-container input,
+    .buscador-container select {
+        font-size: 14px;
+        padding: 10px 12px;
+    }
+
+    .resultado {
+        font-size: 14px;
+        padding: 12px;
+    }
+}
+
+/* ---- Estilo del botón Cerrar sesión ---- */
+.logout-btn {
+    background-color: #c0392b; /* rojo suave */
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 16px;
+    cursor: pointer;
+    font-family: 'Poppins', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    transition: background-color 0.3s ease, transform 0.2s ease;
+}
+
+.logout-btn:hover {
+    background-color: #e74c3c; /* tono más claro */
+    transform: scale(1.05);
+}
+
+/* ===== Modal de cierre de sesión ===== */
+.modal {
+  display: none; /* oculto por defecto */
+  position: fixed;
+  z-index: 9999;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.6);
+  justify-content: center;
+  align-items: center;
+}
+
+.modal-content {
+  background: #fff;
+  padding: 30px;
+  border-radius: 15px;
+  text-align: center;
+  max-width: 400px;
+  width: 90%;
+  box-shadow: 0 0 15px rgba(0, 0, 0, 0.3);
+  animation: fadeIn 0.3s ease;
+}
+
+.modal-content h2 {
+  font-weight: 600;
+  margin-bottom: 10px;
+  color: #333;
+}
+
+.modal-content p {
+  font-size: 15px;
+  color: #555;
+  margin-bottom: 20px;
+}
+
+.modal-buttons {
+  display: flex;
+  justify-content: space-around;
+}
+
+.btn-confirm,
+.btn-cancel {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 10px;
+  font-size: 15px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.btn-confirm {
+  background-color: #e74c3c;
+  color: white;
+}
+
+.btn-cancel {
+  background-color: #ccc;
+  color: #333;
+}
+
+.btn-confirm:hover {
+  background-color: #c0392b;
+}
+
+.btn-cancel:hover {
+  background-color: #b0b0b0;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}

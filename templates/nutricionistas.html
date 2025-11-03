@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Nutricionistas</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+
+<header>
+    <img src="{{ url_for('static', filename='imagenes/logo.png') }}" alt="Logo" class="logo">
+    <div class="spacer"></div>
+    <nav class="menu">
+        <div class="menu-toggle" id="mobile-menu">
+            &#9776;
+        </div>
+        <ul>
+            <li><a href="{{ url_for('home') }}">Inicio</a></li>
+            
+            {% if usuario %}
+                <!-- Mostrar botón de cerrar sesión -->
+                <li><a href="{{ url_for('modificar_datos') }}">Modificar datos</a></li>
+                <li><a href="{{ url_for('logout') }}" id="logout-link" class="logout-btn">Cerrar sesión</a></li>
+            {% else %}
+                <!-- Mostrar botón de iniciar sesión -->
+                <li><a href="{{ url_for('registrarse') }}">Registrarse</a></li>
+                <li><a href="{{ url_for('login') }}">Iniciar sesión</a></li>
+            {% endif %}
+            
+            <li><a href="{{ url_for('nutricionistas') }}">Nutricionistas</a></li>
+        </ul>
+    </nav>
+</header>
+
+{% if usuario %}
+    <p class="bienvenida">{{ usuario.nombre }} {{ usuario.apellido }} ({{ tipo }})</p>
+{% else %}
+    <p class="bienvenida">No has iniciado sesión</p>
+{% endif %}
+
+<h1>Buscar nutricionistas</h1>
+
+<section class="buscador-container">
+    <input type="text" id="buscarNombre" placeholder="Buscar por nombre...">
+
+    <select id="filtrarEspecialidad">
+        <option value="">Filtrar por especialidad...</option>
+        <!-- Más adelante se llenará dinámicamente -->
+    </select>
+</section>
+
+<section class="resultado">
+    <p class="sin-resultados">Sin resultados.</p>
+</section>
+
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

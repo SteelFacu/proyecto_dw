@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Registrarse</title>
+
+    <!-- Fuente Poppins -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+    <!-- CSS externo -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+
+    <!-- Select2 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0/dist/css/select2.min.css" rel="stylesheet" />
+</head>
+<body>
+
+<header>
+    <img src="{{ url_for('static', filename='imagenes/logo.png') }}" alt="Logo" class="logo">
+    <div class="spacer"></div>
+    <nav class="menu">
+        <div class="menu-toggle" id="mobile-menu">&#9776;</div>
+        <ul>
+            <li><a href="{{ url_for('home') }}">Inicio</a></li>
+            <li><a href="{{ url_for('registrarse') }}">Registrarse</a></li>
+            <li><a href="{{ url_for('login') }}">Iniciar sesión</a></li>
+            <li><a href="{{ url_for('nutricionistas') }}">Nutricionistas</a></li>
+        </ul>
+    </nav>
+</header>
+
+<h1>Registrarse</h1>
+<div class="opciones">
+    <button id="btnUsuario">Usuario</button>
+    <button id="btnProfesional">Profesional de Nutrición</button>
+</div>
+
+<!-- Formulario Usuario -->
+<div class="form-container" id="formUsuario">
+    <h2>Registro Usuario</h2>
+    <form method="POST" action="{{ url_for('registrar_usuario') }}">
+        <label>Nombre</label>
+        <input type="text" name="nombre" placeholder="Nombre" required>
+
+        <label>Apellido</label>
+        <input type="text" name="apellido" placeholder="Apellido" required>
+
+        <label>Email</label>
+        <input type="email" name="email" placeholder="Email" required>
+
+        <label>Contraseña</label>
+        <input type="password" name="contrasena" placeholder="Contraseña" required>
+
+        <label>Repetir Contraseña</label>
+        <input type="password" name="repetir_contrasena" placeholder="Repetir Contraseña" required>
+
+        <label>Documento</label>
+        <input type="text" name="documento" placeholder="Documento" required>
+        
+        <label>Domicilio</label>
+        <input type="text" name="domicilio" placeholder="Domicilio" required>
+
+        <label>Peso (kg)</label>
+        <input type="number" name="peso" placeholder="Peso">
+
+        <label>Altura (cm)</label>
+        <input type="number" name="altura" placeholder="Altura">
+
+        <label>Objetivos</label>
+        <textarea name="objetivos" placeholder="Escribe tus objetivos"></textarea>
+
+        <button type="submit" class="submit-btn">Registrarse</button>
+    </form>
+</div>
+
+<!-- Formulario Profesional -->
+<div class="form-container" id="formProfesional">
+    <h2>Registro Profesional</h2>
+    <form method="POST" action="{{ url_for('registrar_profesional') }}">
+        <label>Nombre</label>
+        <input type="text" name="nombre" placeholder="Nombre" required>
+
+        <label>Apellido</label>
+        <input type="text" name="apellido" placeholder="Apellido" required>
+
+        <label>Documento</label>
+        <input type="text" name="documento" placeholder="Documento" required>
+
+        <label>Email</label>
+        <input type="email" name="email" placeholder="Email" required>
+
+        <label>Domicilio</label>
+        <input type="text" name="domicilio" placeholder="Domicilio" required>
+
+        <label>Contraseña</label>
+        <input type="password" name="contrasena" placeholder="Contraseña" required>
+
+        <label>Repetir Contraseña</label>
+        <input type="password" name="repetir_contrasena" placeholder="Repetir Contraseña" required>
+
+        <label>Matrícula Profesional</label>
+        <input type="text" name="matricula" placeholder="Número de matrícula" required>
+
+        <label>Especialidad</label>
+            <select id="especialidades" name="especialidades">
+                <option></option> <!-- Placeholder -->
+                {% for esp in especialidades %}
+                    <option value="{{ esp.nombre }}">{{ esp.nombre }}</option>
+                {% endfor %}
+            </select>
+
+        <label>Si tu especialidad no está en la lista, agrega aquí:</label>
+        <input type="text" name="nueva_especialidad" placeholder="Escribe tu especialidad">
+
+        <button type="submit" class="submit-btn">Registrarse</button>
+    </form>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0/dist/js/select2.min.js"></script>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+
+</body>
+</html>
