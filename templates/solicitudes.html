@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Solicitudes de Contacto</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+
+<header>
+    <img src="{{ url_for('static', filename='imagenes/logo.png') }}" alt="Logo" class="logo">
+    <div class="spacer"></div>
+    <nav class="menu">
+        <ul>
+            <li><a href="{{ url_for('home') }}">Inicio</a></li>
+            <li><a href="{{ url_for('modificar_datos') }}">Modificar datos</a></li>
+            <li><a href="{{ url_for('logout') }}" id="logout-link" class="logout-btn">Cerrar sesión</a></li>
+            <li><a href="{{ url_for('nutricionistas') }}">Nutricionistas</a></li>
+        </ul>
+    </nav>
+</header>
+
+<h1>Solicitudes de contacto</h1>
+
+{% if solicitudes %}
+    <div class="lista-solicitudes">
+        {% for s in solicitudes %}
+            <div class="solicitud-card">
+                {% if tipo == "profesional" %}
+                    <p>Paciente: {{ s.usuario.nombre }} {{ s.usuario.apellido }}</p>
+                    <p>Peso: {{s.usuario.peso}} kilos</p>
+                    <p>Altura: {{s.usuario.altura}} cm</p>
+                {% else %}
+                    <p>Profesional: {{ s.profesional.nombre }} {{ s.profesional.apellido }}</p>
+                {% endif %}
+                <p>Fecha: {{ s.fecha_solicitud }}</p>
+                <p>Estado: 
+                    {% if s.estado == "pendiente" %}
+                        <span class="estado-pendiente">Pendiente</span>
+                    {% elif s.estado == "aceptada" %}
+                        <span class="estado-aceptada">Aceptada</span>
+                    {% else %}
+                        <span class="estado-rechazada">Rechazada</span>
+                    {% endif %}
+                </p>
+
+                {% if tipo == "profesional" and s.estado == "pendiente" %}
+                    <div class="acciones">
+                        <form action="{{ url_for('actualizar_solicitud', idsolicitud=s.idsolicitud, accion='aceptar') }}" method="POST" class="inline-form">
+                            <button type="submit" class="btn-aceptar">Aceptar</button>
+                        </form>
+                        <form action="{{ url_for('actualizar_solicitud', idsolicitud=s.idsolicitud, accion='rechazar') }}" method="POST" class="inline-form">
+                            <button type="submit" class="btn-rechazar">Rechazar</button>
+                        </form>
+                    </div>
+                {% elif tipo == "paciente" and s.estado == "aceptada" %}
+                    {% if s.profesional.perfil_profesional and s.profesional.perfil_profesional.redes_sociales %}
+                        <div class="info-contacto">
+                            <p>Redes sociales del nutricionista: {{ s.profesional.perfil_profesional.redes_sociales }}</p>
+                        </div>
+                    {% endif %}
+                {% endif %}
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <p class="sin-resultados">No tienes solicitudes de contacto por ahora.</p>
+{% endif %}
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+
+</body>
+</html>

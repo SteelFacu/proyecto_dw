@@ -18,7 +18,7 @@
             <li><a href="{{ url_for('home') }}">Inicio</a></li>
             
             {% if usuario %}
-                <!-- Mostrar botón de cerrar sesión -->
+                <li><a href="{{ url_for('solicitudes') }}">Solicitudes</a></li>
                 <li><a href="{{ url_for('modificar_datos') }}">Modificar datos</a></li>
                 <li><a href="{{ url_for('logout') }}" id="logout-link" class="logout-btn">Cerrar sesión</a></li>
             {% else %}
@@ -45,12 +45,47 @@
 
     <select id="filtrarEspecialidad">
         <option value="">Filtrar por especialidad...</option>
-        <!-- Más adelante se llenará dinámicamente -->
+        {% for esp in especialidades %}
+            <option value="{{ esp.nombre }}">{{ esp.nombre }}</option>
+        {% endfor %}
     </select>
+
+    <button id="btnBuscar" class="opciones">Buscar</button>
 </section>
 
 <section class="resultado">
-    <p class="sin-resultados">Sin resultados.</p>
+    {% if profesionales %}
+        <div id="listaNutricionistas" class="lista-nutricionistas">
+            {% for p in profesionales %}
+                <div class="tarjeta-nutricionista" 
+                     data-nombre="{{ (p.nombre + ' ' + p.apellido)|lower }}" 
+                     data-especialidad="{{ p.especialidad|lower }}">
+                    
+                    <img src="{{ url_for('static', filename='imagenes/' + p.imagen_perfil) if p.imagen_perfil else url_for('static', filename='imagenes/default.png') }}" 
+                         alt="Foto de {{ p.nombre }}" 
+                         class="img-perfil">
+
+                    <h2>{{ p.nombre }} {{ p.apellido }}</h2>
+                    <p><strong>Especialidad:</strong> {{ p.especialidades_nombres }}</p>
+                    <p><strong>Experiencia:</strong> {{ p.experiencia }}</p>
+                    <p><strong>Descripción:</strong> {{ p.descripcion }}</p>
+
+                    {% if tipo == 'paciente' %}
+                        <form action="{{ url_for('solicitar_contacto', id_profesional=p.id) }}" method="POST">
+                            <button type="submit" class="btn-contactar">Contactar</button>
+                        </form>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+
+        <p id="mensajeSinResultados" class="sin-resultados" style="display: none;">
+            No se encontraron resultados.
+        </p>
+
+    {% else %}
+        <p class="sin-resultados">No se encontraron nutricionistas.</p>
+    {% endif %}
 </section>
 
 

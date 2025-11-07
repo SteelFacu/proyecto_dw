@@ -19,11 +19,10 @@
             <li><a href="{{ url_for('home') }}">Inicio</a></li>
             
             {% if usuario %}
-                <!-- Mostrar botón de cerrar sesión -->
+                <li><a href="{{ url_for('solicitudes') }}">Solicitudes</a></li>
                 <li><a href="{{ url_for('modificar_datos') }}">Modificar datos</a></li>
                 <li><a href="{{ url_for('logout') }}" id="logout-link" class="logout-btn">Cerrar sesión</a></li>
             {% else %}
-                <!-- Mostrar botón de iniciar sesión -->
                 <li><a href="{{ url_for('registrarse') }}">Registrarse</a></li>
                 <li><a href="{{ url_for('login') }}">Iniciar sesión</a></li>
             {% endif %}
@@ -54,18 +53,6 @@
     </section>
 </div>
 
-<!-- Modal de confirmación de cierre de sesión -->
-<div id="logout-modal" class="modal">
-  <div class="modal-content">
-    <p>¿Seguro que deseas cerrar sesión?</p>
-    <div class="modal-buttons">
-      <button id="confirm-logout" class="btn-confirm">Sí, cerrar sesión</button>
-      <button id="cancel-logout" class="btn-cancel">Cancelar</button>
-    </div>
-  </div>
-</div>
-
-<!-- Enlace a tu JS (donde manejarás el popup de confirmación) -->
 <script src="{{ url_for('static', filename='js/main.js') }}"></script>
 
 </body>

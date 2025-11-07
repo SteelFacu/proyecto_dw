@@ -13,6 +13,7 @@
     <nav class="menu">
         <ul>
             <li><a href="{{ url_for('home') }}">Inicio</a></li>
+            <li><a href="{{ url_for('solicitudes') }}">Solicitudes</a></li>
             <li><a href="{{ url_for('modificar_datos') }}">Modificar datos</a></li>
             <li><a href="{{ url_for('logout') }}" id="logout-link" class="logout-btn">Cerrar sesión</a></li>
             <li><a href="{{ url_for('nutricionistas') }}">Nutricionistas</a></li>
@@ -23,7 +24,7 @@
 <h1>Modificar Datos</h1>
 
 <div class="form-container" style="display: block;"> 
-    <form method="POST" action="{{ url_for('actualizar_datos') }}">
+    <form method="POST" action="{{ url_for('actualizar_datos') }}" method="post" enctype="multipart/form-data">
         <label>Nombre</label>
         <input type="text" name="nombre" value="{{ usuario.nombre }}" required>
 
@@ -64,11 +65,49 @@
             <label>Si tu especialidad no está en la lista, agrega aquí:</label>
             <input type="text" name="nueva_especialidad" placeholder="Escribe tu especialidad">
 
+            <label for="descripcion">Descripción</label>
+            <textarea name="descripcion" id="descripcion">{{ perfil.descripcion or '' }}</textarea>
+
+            <label for="experiencia">Experiencia</label>
+            <textarea name="experiencia" id="experiencia">{{ perfil.experiencia or '' }}</textarea>
+
+            <label for="redes_sociales">Redes Sociales</label>
+            <input type="text" name="redes_sociales" id="redes_sociales" value="{{ perfil.redes_sociales or '' }}">
+
+            <label for="disponibilidad_horaria">Disponibilidad Horaria</label>
+            <input type="text" name="disponibilidad_horaria" id="disponibilidad_horaria" value="{{ perfil.disponibilidad_horaria or '' }}">
+
+            <label for="imagen_perfil">Imagen de Perfil</label>
+            {% if perfil.imagen_perfil %}
+                <img src="{{ url_for('static', filename='uploads/' ~ perfil.imagen_perfil) }}" alt="Imagen de perfil" width="100">
+            {% endif %}
+            <input type="file" name="imagen_perfil" accept="image/*">
+
         {% endif %}
 
         <button type="submit" class="submit-btn">Actualizar Datos</button>
     </form>
+    <!-- Botón de eliminar cuenta -->
+        <button id="delete-account-btn" class="delete-btn">Eliminar Cuenta</button>
 </div>
+
+<!-- Modal para eliminar cuenta -->
+<div id="delete-modal" class="modal">
+  <div class="modal-content">
+    <h3>¿Seguro que deseas eliminar tu cuenta?</h3>
+    <p>Esta acción no se puede deshacer.</p>
+
+    <label for="delete-password">Confirma tu contraseña:</label>
+    <input type="password" id="delete-password" placeholder="Contraseña" required>
+
+    <div class="modal-buttons">
+      <button id="confirm-delete" class="btn-confirm" disabled>Eliminar</button>
+      <button id="cancel-delete" class="btn-cancel">Cancelar</button>
+    </div>
+  </div>
+</div>
+</div>
+
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0/dist/js/select2.min.js"></script>
 <script src="{{ url_for('static', filename='js/main.js') }}"></script>

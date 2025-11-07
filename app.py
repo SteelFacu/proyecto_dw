@@ -1,13 +1,29 @@
-from flask import Flask, render_template, request, redirect, url_for, session, flash
+import os
+from flask import Flask, render_template, request, redirect, url_for, session, flash, jsonify
 from models.paciente import Paciente
 from models.profesional import Profesional
 from models.especialidad import Especialidad
 from models.profesionalespecialidad import ProfesionalEspecialidad
+from models.perfilprofesional import PerfilProfesional
+from models.solicitudcontacto import SolicitudContacto
+from werkzeug.utils import secure_filename
+from peewee import JOIN
 from database import db
 from main import cargar_especialidades_base  # Importamos la función desde main.py
 
 app = Flask(__name__)
 app.secret_key = "clave_secreta_para_sesiones"
+
+UPLOAD_FOLDER = os.path.join("static", "imagenes")
+ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg', 'gif'}
+app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
+
+if not os.path.exists(UPLOAD_FOLDER):
+    os.makedirs(UPLOAD_FOLDER)
+
+def allowed_file(filename):
+    """Verifica si el archivo tiene una extensión válida"""
+    return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
 
 # -------------------
 # Páginas principales
@@ -43,7 +59,111 @@ def nutricionistas():
             usuario = Paciente.get_by_id(session['usuario_id'])
         elif tipo == 'profesional':
             usuario = Profesional.get_by_id(session['usuario_id'])
-    return render_template("nutricionistas.html", usuario=usuario, tipo=tipo)
+
+    # Traer los profesionales junto con su perfil
+    profesionales = (
+        Profesional
+        .select(Profesional, PerfilProfesional)
+        .join(PerfilProfesional, JOIN.LEFT_OUTER, on=(Profesional.perfil_profesional == PerfilProfesional.id))
+    )
+
+    # Traer todas las especialidades
+    especialidades = Especialidad.select()
+
+    # Pre-armar relación de profesional -> especialidades
+    relaciones = (
+        ProfesionalEspecialidad
+        .select(ProfesionalEspecialidad, Especialidad)
+        .join(Especialidad)
+    )
+
+    mapa_especialidades = {}
+    for rel in relaciones:
+        mapa_especialidades.setdefault(rel.profesional.id, []).append(rel.especialidad.nombre)
+
+    # Enriquecer los datos de cada profesional
+    for prof in profesionales:
+        perfil = prof.perfil_profesional
+
+        prof.especialidades_nombres = ", ".join(mapa_especialidades.get(prof.id, ["No especificada"]))
+        prof.descripcion = perfil.descripcion if perfil and perfil.descripcion else "Sin descripción"
+        prof.experiencia = perfil.experiencia if perfil and perfil.experiencia else "Sin experiencia"
+        prof.imagen_perfil = perfil.imagen_perfil if perfil and perfil.imagen_perfil else None
+
+    return render_template(
+        "nutricionistas.html",
+        usuario=usuario,
+        tipo=tipo,
+        profesionales=profesionales,
+        especialidades=especialidades
+    )
+
+@app.route("/solicitar_contacto/<int:id_profesional>", methods=["POST"])
+def solicitar_contacto(id_profesional):
+    if 'usuario_id' not in session or session.get('tipo') != 'paciente':
+        flash("Solo los pacientes pueden enviar solicitudes de contacto.", "error")
+        return redirect(url_for('login'))
+    
+    paciente = Paciente.get_by_id(session['usuario_id'])
+    profesional = Profesional.get_or_none(Profesional.id == id_profesional)
+    
+    if not profesional:
+        flash("El profesional no existe.", "error")
+        return redirect(url_for('nutricionistas'))
+    
+    # Verificar si ya existe una solicitud pendiente
+    existe = SolicitudContacto.select().where(
+        (SolicitudContacto.usuario == paciente) & 
+        (SolicitudContacto.profesional == profesional) &
+        (SolicitudContacto.estado == "pendiente")
+    ).first()
+    
+    if existe:
+        flash("Ya enviaste una solicitud pendiente a este profesional.", "info")
+        return redirect(url_for('nutricionistas'))
+    
+    solicitud = SolicitudContacto.create(usuario=paciente, profesional=profesional)
+    solicitud.enviar_solicitud()
+    flash("✅ Solicitud enviada correctamente.", "success")
+    return redirect(url_for('nutricionistas'))
+
+@app.route("/solicitudes")
+def solicitudes():
+    if 'usuario_id' not in session:
+        flash("Acceso no autorizado.", "error")
+        return redirect(url_for('login'))
+    
+    tipo = session.get('tipo')
+
+    if tipo == 'profesional':
+        usuario = Profesional.get_by_id(session['usuario_id'])
+        solicitudes = SolicitudContacto.select().where(SolicitudContacto.profesional == usuario)
+    else:
+        usuario = Paciente.get_by_id(session['usuario_id'])
+        solicitudes = SolicitudContacto.select().where(SolicitudContacto.usuario == usuario)
+
+    return render_template("solicitudes.html", solicitudes=solicitudes, tipo=tipo)
+
+@app.route("/actualizar_solicitud/<int:idsolicitud>/<accion>", methods=["POST"])
+def actualizar_solicitud(idsolicitud, accion):
+    if 'usuario_id' not in session or session.get('tipo') != 'profesional':
+        flash("Acceso no autorizado.", "error")
+        return redirect(url_for('login'))
+    
+    solicitud = SolicitudContacto.get_or_none(SolicitudContacto.idsolicitud == idsolicitud)
+    if not solicitud:
+        flash("Solicitud no encontrada.", "error")
+        return redirect(url_for('solicitudes'))
+    
+    if accion not in ["aceptar", "rechazar"]:
+        flash("Acción inválida.", "error")
+        return redirect(url_for('solicitudes'))
+    
+    nuevo_estado = "aceptada" if accion == "aceptar" else "rechazada"
+    solicitud.actualizar_estado(nuevo_estado)
+    
+    flash(f"Solicitud {nuevo_estado}.", "success")
+    return redirect(url_for('solicitudes'))
 
 # -------------------
 # Registro de Paciente
@@ -156,8 +276,12 @@ def login_usuario():
 def modificar_datos():
     if 'usuario_id' not in session:
         return redirect(url_for('login'))
+    
     tipo = session.get('tipo')
     usuario = Paciente.get_by_id(session['usuario_id']) if tipo == 'paciente' else Profesional.get_by_id(session['usuario_id'])
+
+    perfil = None
+    
     if tipo == 'profesional':
         especialidades = Especialidad.select()
         # Obtener las especialidades que el profesional ya tiene
@@ -168,10 +292,13 @@ def modificar_datos():
             .first()
         )
         especialidad_actual_nombre = especialidad_actual.especialidad.nombre if especialidad_actual else None
+        perfil, _ = PerfilProfesional.get_or_create(
+            id=usuario.perfil_profesional.id if usuario.perfil_profesional else None
+        )
     else:
         especialidades = []
         especialidad_actual_nombre = None
-    return render_template("modificar_datos.html", usuario=usuario, tipo=tipo, especialidades=especialidades, especialidad_actual_nombre=especialidad_actual_nombre)
+    return render_template("modificar_datos.html", usuario=usuario, tipo=tipo, especialidades=especialidades, especialidad_actual_nombre=especialidad_actual_nombre, perfil=perfil)
 
 @app.route("/actualizar_datos", methods=["POST"])
 def actualizar_datos():
@@ -193,24 +320,52 @@ def actualizar_datos():
         usuario.objetivos = request.form.get('objetivos')
     else:
         usuario.matricula = request.form['matricula']
-        # Actualizar especialidades
+
+        # === Actualizar especialidades ===
         especialidades_seleccionadas = request.form.getlist('especialidades')
         nueva_esp = request.form.get('nueva_especialidad')
         if nueva_esp:
             especialidades_seleccionadas.append(nueva_esp)
 
-        # Limpiar las anteriores
         ProfesionalEspecialidad.delete().where(ProfesionalEspecialidad.profesional == usuario).execute()
 
-        # Guardar nuevas
         for esp_nombre in especialidades_seleccionadas:
             especialidad, _ = Especialidad.get_or_create(nombre=esp_nombre)
             ProfesionalEspecialidad.get_or_create(profesional=usuario, especialidad=especialidad)
 
+        # === Actualizar perfil profesional ===
+        perfil, _ = PerfilProfesional.get_or_create(
+            id=usuario.perfil_profesional.id if usuario.perfil_profesional else None
+        )
+        perfil.descripcion = request.form.get('descripcion')
+        perfil.experiencia = request.form.get('experiencia')
+        perfil.redes_sociales = request.form.get('redes_sociales')
+        perfil.disponibilidad_horaria = request.form.get('disponibilidad_horaria')
+
+        # Subida de imagen
+        if 'imagen_perfil' in request.files:
+            file = request.files['imagen_perfil']
+            if file and allowed_file(file.filename):
+                filename = secure_filename(file.filename)
+                filepath = os.path.join(app.config['UPLOAD_FOLDER'], filename)
+                file.save(filepath)
+
+                # Crear o actualizar perfil profesional
+                perfil = usuario.perfil_profesional
+                if perfil:
+                    perfil.imagen_perfil = filename
+                    perfil.save()
+                else:
+                    perfil = PerfilProfesional.create(imagen_perfil=filename)
+                    usuario.perfil_profesional = perfil
+                    usuario.save()
+
+        perfil.save()
+        usuario.perfil_profesional = perfil
+
     usuario.save()
     flash("✅ Datos actualizados correctamente.", "success")
     return redirect(url_for('home'))
-
 # -------------------
 # Logout
 # -------------------
@@ -218,6 +373,31 @@ def actualizar_datos():
 def logout():
     session.clear()
     return redirect(url_for('home'))
+
+@app.route("/eliminar_cuenta", methods=["POST"])
+def eliminar_cuenta():
+    if 'usuario_id' not in session:
+        return jsonify({"success": False, "error": "No hay sesión activa."})
+
+    data = request.get_json()
+    contrasena = data.get('contrasena')
+    tipo = session.get('tipo')
+
+    usuario = (
+        Paciente.get_by_id(session['usuario_id'])
+        if tipo == 'paciente'
+        else Profesional.get_by_id(session['usuario_id'])
+    )
+
+    # Validar contraseña
+    if usuario.contrasena != contrasena:
+        return jsonify({"success": False, "error": "Contraseña incorrecta."})
+
+    # Eliminar cuenta
+    usuario.delete_instance(recursive=True)
+    session.clear()
+
+    return jsonify({"success": True})
 
 # -------------------
 # Inicialización DB
@@ -229,3 +409,4 @@ if __name__ == "__main__":
     # Cargar especialidades base
     cargar_especialidades_base()
     app.run(debug=True)
+
