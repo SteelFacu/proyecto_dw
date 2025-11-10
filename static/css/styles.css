@@ -699,3 +699,55 @@ h1 {
 
 .btn-aceptar:hover { background-color: #15803d; }
 .btn-rechazar:hover { background-color: #b91c1c; }
+
+.flash-messages {
+  margin: 20px auto;
+  width: 80%;
+  max-width: 600px;
+  text-align: center;
+}
+
+.flash {
+  padding: 10px 15px;
+  border-radius: 8px;
+  margin-bottom: 10px;
+  font-weight: 500;
+}
+
+.flash.error {
+  background-color: #ffdddd;
+  color: #a10000;
+  border: 1px solid #a10000;
+}
+
+.flash.success {
+  background-color: #ddffdd;
+  color: #006600;
+  border: 1px solid #006600;
+}
+
+.flash-messages {
+  margin: 15px auto;
+  width: 80%;
+  max-width: 500px;
+  text-align: center;
+}
+
+.flash {
+  padding: 10px;
+  border-radius: 8px;
+  margin-bottom: 10px;
+  font-weight: 500;
+}
+
+.flash.error {
+  background-color: #ffdddd;
+  color: #a10000;
+  border: 1px solid #a10000;
+}
+
+.flash.success {
+  background-color: #ddffdd;
+  color: #006600;
+  border: 1px solid #006600;
+}

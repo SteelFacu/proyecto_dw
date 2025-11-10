@@ -26,17 +26,14 @@
                 <li><a href="{{ url_for('registrarse') }}">Registrarse</a></li>
                 <li><a href="{{ url_for('login') }}">Iniciar sesión</a></li>
             {% endif %}
-            
-            <li><a href="{{ url_for('nutricionistas') }}">Nutricionistas</a></li>
+            {% if usuario %}
+                <p class="bienvenida">{{ usuario.nombre }} {{ usuario.apellido }} ({{ tipo }})</p>
+            {% else %}
+                <p class="bienvenida">No has iniciado sesión</p>
+            {% endif %}
         </ul>
     </nav>
 </header>
-
-{% if usuario %}
-    <p class="bienvenida">{{ usuario.nombre }} {{ usuario.apellido }} ({{ tipo }})</p>
-{% else %}
-    <p class="bienvenida">No has iniciado sesión</p>
-{% endif %}
 
 <h1>Buscar nutricionistas</h1>
 
@@ -59,7 +56,7 @@
             {% for p in profesionales %}
                 <div class="tarjeta-nutricionista" 
                      data-nombre="{{ (p.nombre + ' ' + p.apellido)|lower }}" 
-                     data-especialidad="{{ p.especialidad|lower }}">
+                     data-especialidad="{{ p.especialidades_nombres|lower }}">
                     
                     <img src="{{ url_for('static', filename='imagenes/' + p.imagen_perfil) if p.imagen_perfil else url_for('static', filename='imagenes/default.png') }}" 
                          alt="Foto de {{ p.nombre }}" 

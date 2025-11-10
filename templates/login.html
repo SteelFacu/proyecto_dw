@@ -29,6 +29,15 @@
 </header>
 
 <h1>Iniciar Sesión</h1>
+{% with mensajes = get_flashed_messages(with_categories=true) %}
+  {% if mensajes %}
+    <div class="flash-messages">
+      {% for categoria, mensaje in mensajes %}
+        <div class="flash {{ categoria }}">{{ mensaje }}</div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
 <div class="login-container">
 
     <!-- Login Usuario -->

@@ -16,6 +16,11 @@
             <li><a href="{{ url_for('modificar_datos') }}">Modificar datos</a></li>
             <li><a href="{{ url_for('logout') }}" id="logout-link" class="logout-btn">Cerrar sesión</a></li>
             <li><a href="{{ url_for('nutricionistas') }}">Nutricionistas</a></li>
+            {% if usuario %}
+            <p class="bienvenida">{{ usuario.nombre }} {{ usuario.apellido }} ({{ tipo }})</p>
+            {% else %}
+            <p class="bienvenida">No has iniciado sesión</p>
+            {% endif %}
         </ul>
     </nav>
 </header>

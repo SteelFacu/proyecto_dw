@@ -6,6 +6,7 @@ from models.especialidad import Especialidad
 from models.profesionalespecialidad import ProfesionalEspecialidad
 from models.perfilprofesional import PerfilProfesional
 from models.solicitudcontacto import SolicitudContacto
+from werkzeug.security import generate_password_hash, check_password_hash
 from werkzeug.utils import secure_filename
 from peewee import JOIN
 from database import db
@@ -48,6 +49,10 @@ def registrarse():
 @app.route("/login")
 def login():
     return render_template("login.html")
+
+# -------------------
+# Nutricionistas
+# -------------------
 
 @app.route("/nutricionistas")
 def nutricionistas():
@@ -98,6 +103,10 @@ def nutricionistas():
         especialidades=especialidades
     )
 
+# -------------------
+# Solicitud
+# -------------------
+
 @app.route("/solicitar_contacto/<int:id_profesional>", methods=["POST"])
 def solicitar_contacto(id_profesional):
     if 'usuario_id' not in session or session.get('tipo') != 'paciente':
@@ -142,7 +151,7 @@ def solicitudes():
         usuario = Paciente.get_by_id(session['usuario_id'])
         solicitudes = SolicitudContacto.select().where(SolicitudContacto.usuario == usuario)
 
-    return render_template("solicitudes.html", solicitudes=solicitudes, tipo=tipo)
+    return render_template("solicitudes.html", solicitudes=solicitudes, tipo=tipo, usuario=usuario)
 
 @app.route("/actualizar_solicitud/<int:idsolicitud>/<accion>", methods=["POST"])
 def actualizar_solicitud(idsolicitud, accion):
@@ -181,6 +190,11 @@ def registrar_usuario():
     altura = request.form.get('altura')
     objetivos = request.form.get('objetivos')
 
+    if Paciente.select().where(Paciente.email == email).exists() or Profesional.select().where(Profesional.email == email).exists():
+        flash("❌ El email ya está registrado.", "error")
+        return redirect(url_for('registrarse'))
+
+
     if contrasena != repetir_contrasena:
         flash("❌ Las contraseñas no coinciden.", "error")
         return redirect(url_for('registrarse'))
@@ -200,7 +214,7 @@ def registrar_usuario():
     return redirect(url_for('home'))
 
 # -------------------
-# Registro de Profesional (múltiples especialidades + nueva)
+# Registro de Profesional
 # -------------------
 @app.route("/registrar_profesional", methods=["POST"])
 def registrar_profesional():
@@ -212,6 +226,10 @@ def registrar_profesional():
     contrasena = request.form['contrasena']
     repetir_contrasena = request.form['repetir_contrasena']
     matricula = request.form['matricula']
+
+    if Profesional.select().where(Profesional.email == email).exists() or Paciente.select().where(Paciente.email == email).exists():
+        flash("❌ El email ya está registrado.", "error")
+        return redirect(url_for('registrarse'))
 
     if contrasena != repetir_contrasena:
         flash("❌ Las contraseñas no coinciden.", "error")
@@ -243,7 +261,7 @@ def registrar_profesional():
     return redirect(url_for('home'))
 
 # -------------------
-# Login unificado
+# Inicio de sesion
 # -------------------
 @app.route("/login_usuario", methods=["POST"])
 def login_usuario():
@@ -367,12 +385,16 @@ def actualizar_datos():
     flash("✅ Datos actualizados correctamente.", "success")
     return redirect(url_for('home'))
 # -------------------
-# Logout
+# Cerrar sesion
 # -------------------
 @app.route("/logout")
 def logout():
     session.clear()
     return redirect(url_for('home'))
+
+# -------------------
+# Eliminar cuenta
+# -------------------
 
 @app.route("/eliminar_cuenta", methods=["POST"])
 def eliminar_cuenta():
